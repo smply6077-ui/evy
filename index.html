@@ -54,15 +54,13 @@
   .words{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(34px,8vw,60px);line-height:1.2;padding:0 8px}
   .words span{display:inline-block;opacity:0;animation:wordIn .9s ease forwards;margin-right:.28em}
   @keyframes wordIn{from{opacity:0;transform:translateY(18px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
-  .photo{width:min(86vw,440px);height:min(62vh,560px);border-radius:22px;overflow:hidden;box-shadow:0 0 70px rgba(242,182,198,.22);
-         background:#1d1a3d;display:grid;place-items:center;color:var(--muted);padding:16px}
-  .photo img,.photo video{width:100%;height:100%;object-fit:cover;display:block}
-  .photo img{animation:kb 7s ease-out forwards}
-  @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.16) translate(-2%,-1.5%)}}
+  .photo{display:block;line-height:0;border-radius:22px;overflow:hidden;box-shadow:0 0 70px rgba(242,182,198,.22);transform-origin:center}
+  .photo img,.photo video{display:block;width:auto;height:auto;max-width:min(88vw,460px);max-height:min(64vh,620px);object-fit:contain}
+  .photo.kbw{animation:kbw 7s ease-out forwards}
+  @keyframes kbw{from{transform:scale(1)}to{transform:scale(1.05)}}
+  .photo:not(:has(img,video)){line-height:1.5;padding:40px 28px;background:#1d1a3d;color:var(--muted)}
   .cap{font-family:var(--serif);font-style:italic;font-size:clamp(24px,5vw,32px);color:var(--rose);animation:wordIn 1s .8s ease both;opacity:0}
   .photo video{pointer-events:auto}
-  .photo.shot{height:min(70vh,640px)}
-  .photo.shot img{object-fit:contain;animation:none}
 
   /* Finalul */
   .date{font-family:var(--serif);font-size:clamp(44px,11vw,96px);color:var(--gold);line-height:1;margin:6px 0 10px}
@@ -79,7 +77,7 @@
         border:1px solid var(--muted);background:rgba(20,18,43,.6);color:var(--ink);font-size:20px;cursor:pointer;display:none}
   #mute.on{display:block}
   :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-  @media (prefers-reduced-motion:reduce){.orb,.choice .orb,.photo img{animation:none}}
+  @media (prefers-reduced-motion:reduce){.orb,.choice .orb,.photo.kbw{animation:none}}
 </style>
 </head>
 <body>
@@ -214,7 +212,7 @@ function go(n){
     s.t.split(" ").forEach((word, i) => { const sp = document.createElement("span"); sp.textContent = word; sp.style.animationDelay = (i * .17) + "s"; w.appendChild(sp); });
     wrap.appendChild(w); run(s.ms || Math.max(3600, s.t.split(" ").length * 420 + 2200));
   } else if(s.img){
-    const p = document.createElement("div"); p.className = "photo" + (s.shot ? " shot" : "");
+    const p = document.createElement("div"); p.className = "photo kbw";
     const im = new Image(); im.alt = s.cap || ""; im.onerror = () => { p.textContent = "Adaugă fișierul " + s.img; }; im.src = s.img; p.appendChild(im);
     wrap.appendChild(p);
     if(s.cap){ const c = document.createElement("div"); c.className = "cap"; c.textContent = s.cap; wrap.appendChild(c); }
