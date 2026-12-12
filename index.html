@@ -105,6 +105,7 @@
     <button class="btn" id="other">Vin, dar propun altceva</button>
     <button class="btn" id="later">Am nevoie de timp</button>
   </div>
+  <p style="font-size:15px;margin:14px 0 0">Răspunsul tău ajunge direct la Nichita.</p>
   <div class="place" id="place">
     <input id="placeInput" placeholder="Ce propui?" maxlength="80">
     <button class="btn yes" id="placeOk" style="padding:12px 20px">Trimite</button>
@@ -124,6 +125,9 @@ const DATA = "Luni, 14 decembrie";
 const LINK_RASPUNS = "";
 // Muzica de fundal (pune fișierul în folderul "media"). Lasă "" dacă nu vrei muzică.
 const MUZICA = "media/muzica.mp3";
+// Notificare pe telefonul tău când ea alege (serviciu gratuit ntfy.sh).
+// Pune un nume lung și greu de ghicit, ex: "evy-raspuns-k7x2q9m4p1". Același nume îl abonezi în aplicația ntfy. Lasă "" dacă nu vrei.
+const NTFY_TOPIC = "";
 
 // Povestea, în ordine. Tipuri de scene:
 //   {t:"text"}   {img:"media/poza.jpg", cap:"text sub poză"}   {video:"media/video.mp4"}
@@ -232,6 +236,12 @@ $("tapL").onclick = () => go(idx - 1);
 
 function finale(){ clearTimeout(timer); if(MUZICA && !music.paused) fadeTo(VOL, 1500); show("s-final"); }
 
+/* ---- Notificare către tine ---- */
+function notify(msg){
+  if(!NTFY_TOPIC) return;
+  try{ fetch("https://ntfy.sh/" + encodeURIComponent(NTFY_TOPIC), { method: "POST", body: msg }).catch(() => {}); }catch(e){}
+}
+
 /* ---- Alegerea finală ---- */
 const reply = $("reply");
 function msgLink(msg){
@@ -240,12 +250,12 @@ function msgLink(msg){
   return '<a class="btn" href="' + url + '" target="_blank" rel="noopener">Spune-mi și mie direct</a>';
 }
 function done(text, msg){ $("place").classList.remove("on"); reply.innerHTML = text + (msg ? msgLink(msg) : ""); }
-$("yes").onclick = () => { burst(); done("Mulțumesc. Abia aștept.", "Da, vin. " + DATA + "."); };
-$("later").onclick = () => done("Înțeleg. Nu te grăbesc.", "");
+$("yes").onclick = () => { notify("Evy a ales: DA, vine. " + DATA + "."); burst(); done("Mulțumesc. Abia aștept.", "Da, vin. " + DATA + "."); };
+$("later").onclick = () => { notify("Evy a ales: are nevoie de timp."); done("Înțeleg. Nu te grăbesc.", ""); };
 $("other").onclick = () => { reply.textContent = ""; $("place").classList.add("on"); $("placeInput").focus(); };
 $("placeOk").onclick = () => {
   const v = $("placeInput").value.trim(); if(!v) return;
-  burst(); done("Perfect. Facem cum vrei tu.", "Vin. " + DATA + ", dar propun: " + v);
+  notify("Evy vine, dar propune: " + v); burst(); done("Perfect. Facem cum vrei tu.", "Vin. " + DATA + ", dar propun: " + v);
 };
 </script>
 </body>
