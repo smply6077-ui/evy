@@ -73,6 +73,21 @@
   .place input{flex:1;min-width:0;padding:12px 16px;border-radius:999px;border:1px solid var(--muted);background:rgba(255,255,255,.06);color:var(--ink);font:inherit}
   .reply{min-height:70px;margin-top:20px;font-family:var(--serif);font-style:italic;font-size:28px;color:var(--rose)}
   .reply .btn{font-family:var(--sans);font-style:normal;font-size:16px;margin:14px auto 0;max-width:280px}
+  .ia{pointer-events:auto}
+  .words b{color:var(--gold);font-weight:600}
+  .q{font-family:var(--serif);font-style:italic;font-size:clamp(30px,7vw,48px);line-height:1.15;padding:0 8px}
+  .hint{min-height:32px;color:var(--gold);font-family:var(--serif);font-style:italic;font-size:clamp(20px,4.5vw,26px)}
+  .opts{display:flex;flex-direction:column;gap:12px;width:min(86vw,360px)}
+  .opt{font:inherit;padding:14px 20px;border-radius:999px;border:1px solid var(--muted);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+  .opt.good{background:var(--rose);border-color:var(--rose);color:var(--night);font-weight:600}
+  .opt.bad{border-color:#e07a8f;animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+  .heartbtn{width:180px;height:162px;border:0;background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .heartbtn svg{width:100%;height:100%;filter:drop-shadow(0 0 20px rgba(242,182,198,.55))}
+  .lantern{position:relative;width:120px;height:160px;border:0;background:none;cursor:pointer;animation:float 4s ease-in-out infinite}
+  .lantern i{position:absolute;inset:0;border-radius:46% 46% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3c4,#ffb347 55%,#e0752b);box-shadow:0 0 60px 18px rgba(255,170,70,.55)}
+  .lantern.up{animation:fly 5s ease-in forwards}
+  @keyframes fly{to{transform:translateY(-110vh) translateX(34px) scale(.45);opacity:0}}
   #mute{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;width:44px;height:44px;border-radius:50%;
         border:1px solid var(--muted);background:rgba(20,18,43,.6);color:var(--ink);font-size:20px;cursor:pointer;display:none}
   #mute.on{display:block}
@@ -127,7 +142,7 @@ const LINK_RASPUNS = "";
 const MUZICA = "media/muzica.mp3";
 // Notificare pe telefonul tău când ea alege (serviciu gratuit ntfy.sh).
 // Pune un nume lung și greu de ghicit, ex: "evy-raspuns-k7x2q9m4p1". Același nume îl abonezi în aplicația ntfy. Lasă "" dacă nu vrei.
-const NTFY_TOPIC = "evy-pisica-luna-4827";
+const NTFY_TOPIC = "";
 
 // Povestea, în ordine. Tipuri de scene:
 //   {t:"text"}   {img:"media/poza.jpg", cap:"text sub poză"}   {video:"media/video.mp4"}
@@ -136,8 +151,9 @@ const SCENE = [
   { t: "Evy, mai întâi vreau să-ți cer scuze." },
   { t: "Pentru că nu te-am prețuit la timp." },
   { t: "Pentru că nu pot trăi fără tine." },
-  { t: "Îți cer iertare pentru ce am făcut. Sincer." },
-  { t: "Te iubesc și te voi iubi mereu." },
+  { t: "Îți cer *iertare* pentru ce am făcut. Sincer." },
+  { hold: "Ține apăsat inima până se umple", reveal: "Asta simt pentru tine." },
+  { t: "Te *iubesc* și te voi iubi *mereu*." },
   { t: "Și vreau să-ți arăt câteva momente." },
 
   { img: "media/chat1.png", cap: "Când ne scriam despre ziua petrecută împreună", shot: true, ms: 6500 },
@@ -148,14 +164,16 @@ const SCENE = [
   { t: "De ziua ta am aruncat un lampion. Nu a fost doar o imagine frumoasă." },
   { t: "Un lampion înseamnă să lași grijile să zboare și să trimiți o dorință spre cer." },
   { t: "Dorința pe care am pus-o atunci, o port cu mine și acum." },
+  { lantern: "Acum e rândul tău. Atinge lampionul și pune o dorință.", after: "Dorința ta a plecat spre cer." },
 
-  { t: "Totul a început în Valea Morilor." },
-  { t: "Cu cola aceea pe care am scăpat-o, și cu apa cu care te stropeam." },
+  { q: "Ții minte unde a început totul?", opts: ["La cinema", "În Valea Morilor", "Pe munte"], ok: 1, win: "În Valea Morilor." },
+  { q: "Și ce am scăpat acolo?", opts: ["Telefonul", "Cola", "Cheile"], ok: 1, win: "Cola. Și apa cu care te stropeam." },
   { t: "Aș vrea să reluăm totul. Să fie pace și liniște între noi, iubito." },
 
   { t: "Ieșirea în subterană. Șampania pe care o vom bea la nunta noastră." },
   { t: "Să demonstrăm unde poate ajunge o iubire de adolescență." },
   { t: "Fiecare ieșire a noastră a fost unică, cu sensul ei." },
+  { stars: "Evy", hint: "Atinge stelele" },
   { t: "Și acum, am o invitație pentru tine." }
 ];
 /* ========================================================= */
@@ -172,11 +190,13 @@ addEventListener("resize", size); size();
 function heart(x,y,s){ cx.beginPath(); cx.moveTo(x,y+s*.3); cx.bezierCurveTo(x,y-s*.2,x-s,y-s*.2,x-s,y+s*.35);
   cx.bezierCurveTo(x-s,y+s*.8,x,y+s*1.05,x,y+s*1.3); cx.bezierCurveTo(x,y+s*1.05,x+s,y+s*.8,x+s,y+s*.35);
   cx.bezierCurveTo(x+s,y-s*.2,x,y-s*.2,x,y+s*.3); cx.fill(); }
+function sparkle(x, y, n = 7){ for(let i = 0; i < n; i++) hearts.push({x, y, vx:(Math.random()-.5)*4, vy:-Math.random()*4-1, s:Math.random()*4+3, a:1, d:.025, c:Math.random()<.5?"242,182,198":"233,196,106"}); }
+addEventListener("pointerdown", e => sparkle(e.clientX, e.clientY));
 function burst(){ for(let i=0;i<90;i++) hearts.push({x:W/2,y:H*.6,vx:(Math.random()-.5)*9,vy:-Math.random()*11-3,s:Math.random()*9+5,a:1,c:Math.random()<.5?"242,182,198":"233,196,106"}); }
 (function loop(t){ cx.clearRect(0,0,W,H);
   for(const s of stars){ s.p += s.s; cx.fillStyle = "rgba(255,255,255,"+(.35+.45*Math.sin(s.p*8))+")"; cx.beginPath(); cx.arc(s.x,s.y,s.r,0,7); cx.fill(); s.y -= .04; if(s.y<0) s.y=H; }
   hearts = hearts.filter(h => h.a > 0);
-  for(const h of hearts){ h.x+=h.vx; h.y+=h.vy; h.vy+=.18; h.a-=.008; cx.fillStyle="rgba("+h.c+","+Math.max(h.a,0)+")"; heart(h.x,h.y,h.s); }
+  for(const h of hearts){ h.x+=h.vx; h.y+=h.vy; h.vy+=.18; h.a-=(h.d||.008); cx.fillStyle="rgba("+h.c+","+Math.max(h.a,0)+")"; heart(h.x,h.y,h.s); }
   requestAnimationFrame(loop); })();
 
 /* ---- Ecrane ---- */
@@ -198,14 +218,17 @@ muteBtn.onclick = () => { music.muted = !music.muted; muteBtn.textContent = musi
 $("start").onclick = () => { startMusic(); play(SCENE); };
 
 /* ---- Povestea ---- */
-let scenes = [], idx = 0, timer;
+let scenes = [], idx = 0, timer, curAudio = null;
 function play(sc){ scenes = sc; $("bars").innerHTML = sc.map(() => '<div class="bar"><i></i></div>').join(""); show("s-story"); setTimeout(() => go(0), 700); }
 function go(n){
   clearTimeout(timer);
+  if(curAudio){ curAudio.pause(); curAudio = null; }
   if(n >= scenes.length){ return finale(); }
   idx = Math.max(0, n);
   const st = $("stage"), s = scenes[idx]; st.innerHTML = "";
   if(MUZICA && !music.paused) fadeTo(s.video ? 0.06 : VOL, 800);
+  const ia = !!(s.hold || s.q || s.lantern || s.voice || s.stars);
+  $("tapL").style.display = $("tapR").style.display = ia ? "none" : "";
   document.querySelectorAll(".bar").forEach((b, i) => { b.className = "bar" + (i < idx ? " done" : ""); });
   const bar = document.querySelectorAll(".bar")[idx], fill = bar.firstElementChild;
   const wrap = document.createElement("div"); wrap.className = "scene"; st.appendChild(wrap);
@@ -213,7 +236,8 @@ function go(n){
 
   if(s.t){
     const w = document.createElement("div"); w.className = "words";
-    s.t.split(" ").forEach((word, i) => { const sp = document.createElement("span"); sp.textContent = word; sp.style.animationDelay = (i * .17) + "s"; w.appendChild(sp); });
+    s.t.split(" ").forEach((word, i) => { const sp = document.createElement("span"); const m = word.match(/^\*(.+)\*([.,!?]*)$/);
+      if(m){ sp.innerHTML = "<b>" + m[1] + "</b>" + m[2]; } else { sp.textContent = word; } sp.style.animationDelay = (i * .17) + "s"; w.appendChild(sp); });
     wrap.appendChild(w); run(s.ms || Math.max(3600, s.t.split(" ").length * 420 + 2200));
   } else if(s.img){
     const p = document.createElement("div"); p.className = "photo kbw";
@@ -229,6 +253,78 @@ function go(n){
     v.ontimeupdate = () => { if(v.duration) fill.style.width = (v.currentTime / v.duration * 100) + "%"; };
     v.play().catch(() => { v.controls = true; });
     p.appendChild(v); wrap.appendChild(p);
+  } else if(s.hold || s.q || s.lantern || s.voice || s.stars){ interactive(s, wrap, bar); }
+}
+function interactive(s, wrap, bar){
+  const my = idx; let over = false;
+  const finish = ms => { if(over) return; over = true; bar.classList.add("done"); timer = setTimeout(() => go(my + 1), ms); };
+  setTimeout(() => { if(!over && idx === my){ const k = document.createElement("button"); k.className = "btn ia"; k.textContent = "Continuă";
+    k.style.cssText = "margin:8px auto 0;font-size:15px;padding:8px 22px"; k.onclick = () => finish(0); wrap.appendChild(k); } }, 14000);
+
+  if(s.q){            /* întrebare cu variante */
+    wrap.innerHTML = '<div class="q">' + s.q + '</div><div class="opts ia"></div><div class="hint"></div>';
+    const box = wrap.querySelector(".opts"), hint = wrap.querySelector(".hint");
+    s.opts.forEach((o, i) => {
+      const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+      b.onclick = () => {
+        if(over) return;
+        if(i === s.ok){ b.classList.add("good"); hint.textContent = s.win; burst(); finish(3200); }
+        else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); hint.textContent = "Mai gândește-te puțin."; }
+      };
+      box.appendChild(b);
+    });
+  } else if(s.hold){  /* inimă: ține apăsat */
+    wrap.innerHTML = '<div class="hint">' + s.hold + '</div><button class="heartbtn ia" aria-label="Ține apăsat inima"><svg viewBox="0 0 100 90"><defs><linearGradient id="hg" x1="0" y1="1" x2="0" y2="0"><stop id="ha" offset="0" stop-color="#f2b6c6"/><stop id="hb" offset="0" stop-color="#ffffff" stop-opacity=".08"/></linearGradient></defs><path d="M50 85C10 55 0 35 0 22 0 8 12 0 26 0 37 0 46 6 50 15 54 6 63 0 74 0 88 0 100 8 100 22 100 35 90 55 50 85Z" fill="url(#hg)" stroke="#f2b6c6" stroke-width="1.5"/></svg></button><div class="q"></div>';
+    const btn = wrap.querySelector(".heartbtn"), hint = wrap.querySelector(".hint"), rv = wrap.querySelector(".q");
+    const ha = wrap.querySelector("#ha"), hb = wrap.querySelector("#hb");
+    let p = 0, down = false, last = performance.now();
+    btn.onpointerdown = e => { down = true; };
+    btn.onpointerup = btn.onpointercancel = btn.onpointerleave = () => { down = false; };
+    btn.oncontextmenu = e => e.preventDefault();
+    (function tick(t){
+      if(over || idx !== my) return;
+      const dt = t - last; last = t;
+      p = Math.max(0, Math.min(1, p + (down ? dt / 2200 : -dt / 1400)));
+      ha.setAttribute("offset", p); hb.setAttribute("offset", p);
+      if(p >= 1){ rv.textContent = s.reveal; hint.textContent = ""; burst(); finish(3800); return; }
+      requestAnimationFrame(tick);
+    })(last);
+  } else if(s.voice){ /* mesaj vocal */
+    wrap.innerHTML = '<div class="hint">' + (s.hint || "") + '</div><button class="orb ia" aria-label="Ascultă mesajul">▶</button><div class="q"></div>';
+    const btn = wrap.querySelector(".orb"), rv = wrap.querySelector(".q");
+    btn.onclick = () => {
+      if(over || curAudio) return;
+      const a = new Audio(s.voice); curAudio = a;
+      if(MUZICA && !music.paused) fadeTo(0.05, 600);
+      btn.textContent = "♥";
+      a.onended = () => { if(MUZICA && !music.paused) fadeTo(VOL, 1500); curAudio = null; finish(1200); };
+      a.onerror = () => { curAudio = null; rv.textContent = "Adaugă fișierul " + s.voice; };
+      a.play().catch(() => { curAudio = null; btn.textContent = "▶"; });
+    };
+  } else if(s.stars){ /* numele ei din stele */
+    wrap.innerHTML = '<div class="hint">' + (s.hint || "") + '</div><canvas class="ia" width="520" height="220" style="max-width:92vw;touch-action:none"></canvas>';
+    const cv2 = wrap.querySelector("canvas"), c = cv2.getContext("2d");
+    const off = document.createElement("canvas"); off.width = 520; off.height = 220;
+    const o = off.getContext("2d");
+    o.fillStyle = "#fff"; o.textAlign = "center"; o.textBaseline = "middle";
+    o.font = 'italic 500 170px "Cormorant Garamond", Georgia, serif'; o.fillText(s.stars, 260, 120);
+    const px = o.getImageData(0, 0, 520, 220).data, ps = [];
+    for(let y = 0; y < 220; y += 5) for(let x = 0; x < 520; x += 5) if(px[(y * 520 + x) * 4 + 3] > 128) ps.push({ tx: x, ty: y, x: Math.random() * 520, y: Math.random() * 220, vx: 0, vy: 0 });
+    cv2.onpointerdown = () => ps.forEach(p => { p.vx = (Math.random() - .5) * 18; p.vy = (Math.random() - .5) * 18; });
+    (function draw(){
+      if(over || idx !== my) return;
+      c.clearRect(0, 0, 520, 220);
+      ps.forEach(p => {
+        p.vx += (p.tx - p.x) * .012; p.vy += (p.ty - p.y) * .012; p.vx *= .9; p.vy *= .9; p.x += p.vx; p.y += p.vy;
+        c.fillStyle = "rgba(255,230,160,.95)"; c.beginPath(); c.arc(p.x, p.y, 2.2, 0, 7); c.fill();
+      });
+      requestAnimationFrame(draw);
+    })();
+    setTimeout(() => { if(idx === my) finish(0); }, 9000);
+  } else {            /* lampion: atinge-l */
+    wrap.innerHTML = '<div class="hint">' + s.lantern + '</div><button class="lantern ia" aria-label="Lampion"><i></i></button><div class="q"></div>';
+    const btn = wrap.querySelector(".lantern"), rv = wrap.querySelector(".q");
+    btn.onclick = () => { if(over) return; btn.classList.add("up"); rv.textContent = s.after; finish(5200); };
   }
 }
 $("tapR").onclick = () => go(idx + 1);
