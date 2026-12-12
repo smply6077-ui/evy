@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pentru tine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#14122b;
+    --night-2:#1d1a3d;
+    --ink:#f4edf3;
+    --muted:#b9b0c6;
+    --rose:#f2b6c6;
+    --gold:#e9c46a;
+    --serif:"Cormorant Garamond", Georgia, serif;
+    --sans:"Nunito Sans", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--night);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.7}
+  section{padding:88px 24px;max-width:760px;margin:0 auto}
+  h1,h2{font-family:var(--serif);font-weight:500;line-height:1.1;margin:0 0 24px}
+  h1{font-size:clamp(46px,9vw,84px);font-style:italic}
+  h2{font-size:clamp(32px,6vw,48px)}
+  p{margin:0 0 18px;max-width:60ch}
+
+  /* Hero */
+  .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center}
+  .hero p{color:var(--muted);font-size:20px}
+  .go{margin-top:28px;align-self:flex-start;background:none;border:1px solid var(--rose);color:var(--rose);
+      padding:12px 26px;border-radius:999px;font:inherit;cursor:pointer;transition:background .2s,color .2s}
+  .go:hover,.go:focus-visible{background:var(--rose);color:var(--night)}
+
+  /* Scrisoarea: fiecare paragraf apare la apăsare */
+  .letter{background:var(--night-2);border-radius:20px;padding:40px 32px;min-height:260px;position:relative}
+  .letter p{font-family:var(--serif);font-size:clamp(22px,4vw,27px);line-height:1.5;opacity:0;transform:translateY(8px);
+            transition:opacity .7s ease,transform .7s ease;display:none}
+  .letter p.show{display:block;opacity:1;transform:none}
+  .next{margin-top:12px;background:none;border:none;color:var(--gold);font:inherit;cursor:pointer;padding:8px 0}
+  .next[hidden]{display:none}
+
+  /* Amintiri */
+  .gallery{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 24px 24px;margin:0 -24px}
+  .gallery figure{flex:0 0 min(78vw,360px);margin:0;scroll-snap-align:center}
+  .frame{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--night-2);display:grid;place-items:center;color:var(--muted);text-align:center;padding:16px}
+  .frame img,.frame video{width:100%;height:100%;object-fit:cover;display:block}
+  figcaption{font-family:var(--serif);font-style:italic;font-size:21px;margin-top:10px;color:var(--rose)}
+
+  /* Invitația */
+  .invite{text-align:center;display:flex;flex-direction:column;align-items:center}
+  .date{font-family:var(--serif);font-size:clamp(64px,16vw,128px);color:var(--gold);line-height:1;margin:8px 0 4px}
+  .invite p{text-align:center}
+  .answers{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+  .btn{font:inherit;padding:13px 28px;border-radius:999px;cursor:pointer;border:1px solid var(--muted);background:none;color:var(--ink);transition:transform .15s}
+  .btn:active{transform:scale(.97)}
+  .btn.yes{background:var(--rose);border-color:var(--rose);color:var(--night);font-weight:600}
+  .reply{min-height:60px;margin-top:28px;font-family:var(--serif);font-size:26px;font-style:italic;color:var(--rose)}
+  .reply a{color:var(--gold)}
+  footer{text-align:center;color:var(--muted);padding:40px 24px 64px;font-size:15px}
+
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<section class="hero" id="start">
+  <h1>Pentru tine, <span id="nume">NUME</span></h1>
+  <p>Am făcut asta pentru că textul simplu nu mi s-a părut destul.</p>
+  <button class="go" id="go">Deschide scrisoarea</button>
+</section>
+
+<section id="scrisoare" aria-live="polite">
+  <div class="letter">
+    <!-- ✏️ Schimbă textele cu cuvintele tale. Cu cât sunt mai personale, cu atât mai bine. -->
+    <p>Îmi pare rău.</p>
+    <p>Îmi pare rău că nu am știut să te prețuiesc așa cum meritai. Nu ți-am arătat cât de mult contezi, și asta a fost greșeala mea, nu a ta.</p>
+    <p>Ești o persoană cu adevărat valoroasă pentru mine. Mi-am dat seama de asta abia când am început să mă gândesc cât de mult aduci în viața mea.</p>
+    <p>Nu îți cer să uiți totul într-o clipă. Îți cer doar o șansă să-ți arăt prin fapte că am înțeles.</p>
+    <button class="next" id="next">Continuă</button>
+  </div>
+</section>
+
+<section id="amintiri">
+  <h2>Câteva amintiri</h2>
+  <p>Momente care mi-au rămas aproape.</p>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<section class="invite" id="invitatie">
+  <h2>Ai chef să vii cu mine?</h2>
+  <div class="date">14 decembrie</div>
+  <p>Te invit la sală. Mă bucur mult dacă vii.</p>
+  <div class="answers">
+    <button class="btn yes" id="yes">Vin</button>
+    <button class="btn" id="later">Am nevoie de timp</button>
+  </div>
+  <div class="reply" id="reply" aria-live="polite"></div>
+</section>
+
+<footer>Făcut cu grijă, doar pentru tine.</footer>
+
+<script>
+  // ✏️ ===== SETĂRI: schimbă aici =====
+  const NUME = "NUME";                         // numele ei
+  const LINK_RASPUNS = "";                     // ex: "https://wa.me/373XXXXXXXX?text=Vin%20pe%2014%20decembrie" sau "https://t.me/utilizator"
+  // Pune pozele/videoclipurile în folderul "media" și scrie-le aici:
+  const AMINTIRI = [
+    { tip: "img",   src: "media/1.jpg", text: "Prima amintire" },
+    { tip: "img",   src: "media/2.jpg", text: "Ziua aceea" },
+    { tip: "video", src: "media/3.mp4", text: "Din nou, împreună" }
+  ];
+  // ==================================
+
+  document.getElementById("nume").textContent = NUME;
+  document.title = "Pentru " + NUME;
+
+  // Deschide scrisoarea
+  document.getElementById("go").onclick = () => {
+    document.getElementById("scrisoare").scrollIntoView({behavior:"smooth"});
+    showNext();
+  };
+
+  // Paragrafele apar pe rând
+  const paras = [...document.querySelectorAll(".letter p")];
+  const nextBtn = document.getElementById("next");
+  let i = 0;
+  function showNext(){
+    if(i < paras.length){ paras[i].classList.add("show"); i++; }
+    if(i >= paras.length){ nextBtn.hidden = true; }
+  }
+  nextBtn.onclick = showNext;
+
+  // Galeria
+  const g = document.getElementById("gallery");
+  AMINTIRI.forEach(m => {
+    const fig = document.createElement("figure");
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    const el = document.createElement(m.tip === "video" ? "video" : "img");
+    el.src = m.src;
+    if(m.tip === "video"){ el.controls = true; el.playsInline = true; el.preload = "metadata"; }
+    else { el.alt = m.text; el.loading = "lazy"; }
+    const fallback = () => { frame.textContent = "Adaugă fișierul " + m.src; };
+    el.addEventListener("error", fallback);
+    frame.appendChild(el);
+    const cap = document.createElement("figcaption");
+    cap.textContent = m.text;
+    fig.append(frame, cap);
+    g.appendChild(fig);
+  });
+
+  // Răspunsurile
+  const reply = document.getElementById("reply");
+  document.getElementById("yes").onclick = () => {
+    reply.innerHTML = "Mulțumesc. Abia aștept.";
+    if(LINK_RASPUNS){
+      reply.innerHTML += '<br><a href="'+LINK_RASPUNS+'" target="_blank" rel="noopener">Spune-mi și mie direct</a>';
+    }
+  };
+  document.getElementById("later").onclick = () => {
+    reply.textContent = "Înțeleg. Nu te grăbesc.";
+  };
+</script>
+</body>
+</html>
