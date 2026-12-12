@@ -2,168 +2,250 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pentru tine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --night:#14122b;
-    --night-2:#1d1a3d;
-    --ink:#f4edf3;
-    --muted:#b9b0c6;
-    --rose:#f2b6c6;
-    --gold:#e9c46a;
-    --serif:"Cormorant Garamond", Georgia, serif;
-    --sans:"Nunito Sans", system-ui, sans-serif;
-  }
+  :root{--night:#0e0c24;--ink:#f6eef4;--muted:#b9b0c6;--rose:#f2b6c6;--gold:#e9c46a;
+        --serif:"Cormorant Garamond",Georgia,serif;--sans:"Nunito Sans",system-ui,sans-serif}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--night);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.7}
-  section{padding:88px 24px;max-width:760px;margin:0 auto}
-  h1,h2{font-family:var(--serif);font-weight:500;line-height:1.1;margin:0 0 24px}
-  h1{font-size:clamp(46px,9vw,84px);font-style:italic}
-  h2{font-size:clamp(32px,6vw,48px)}
-  p{margin:0 0 18px;max-width:60ch}
+  html,body{height:100%;margin:0}
+  body{background:radial-gradient(120% 90% at 50% 0%,#241d52 0%,var(--night) 60%);color:var(--ink);
+       font-family:var(--sans);font-size:18px;overflow:hidden}
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .screen{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+          text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .9s ease}
+  .screen.active{opacity:1;pointer-events:auto}
+  h1,h2{font-family:var(--serif);font-weight:500;margin:0 0 14px;line-height:1.05}
+  h1{font-size:clamp(48px,12vw,96px);font-style:italic}
+  h2{font-size:clamp(34px,7vw,56px)}
+  p{color:var(--muted);margin:0 0 18px;max-width:34ch}
 
-  /* Hero */
-  .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center}
-  .hero p{color:var(--muted);font-size:20px}
-  .go{margin-top:28px;align-self:flex-start;background:none;border:1px solid var(--rose);color:var(--rose);
-      padding:12px 26px;border-radius:999px;font:inherit;cursor:pointer;transition:background .2s,color .2s}
-  .go:hover,.go:focus-visible{background:var(--rose);color:var(--night)}
+  /* Orb = butonul principal, pulsează */
+  .orb{position:relative;width:132px;height:132px;border-radius:50%;border:0;cursor:pointer;color:var(--night);
+       font:600 17px var(--sans);background:radial-gradient(circle at 35% 30%,#fff3f7,var(--rose) 55%,#c97d97);
+       box-shadow:0 0 40px 8px rgba(242,182,198,.45);animation:pulse 2.8s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 64px 16px rgba(242,182,198,.6)}}
 
-  /* Scrisoarea: fiecare paragraf apare la apăsare */
-  .letter{background:var(--night-2);border-radius:20px;padding:40px 32px;min-height:260px;position:relative}
-  .letter p{font-family:var(--serif);font-size:clamp(22px,4vw,27px);line-height:1.5;opacity:0;transform:translateY(8px);
-            transition:opacity .7s ease,transform .7s ease;display:none}
-  .letter p.show{display:block;opacity:1;transform:none}
-  .next{margin-top:12px;background:none;border:none;color:var(--gold);font:inherit;cursor:pointer;padding:8px 0}
-  .next[hidden]{display:none}
+  /* Alegerea de la început */
+  #choices{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .choice{display:flex;flex-direction:column;align-items:center;gap:12px;background:none;border:0;color:var(--ink);cursor:pointer;font:inherit}
+  .choice .orb{width:92px;height:92px;font-size:34px;animation:float 4s ease-in-out infinite}
+  .choice:nth-child(2) .orb{animation-delay:-1.3s}.choice:nth-child(3) .orb{animation-delay:-2.6s}
+  .choice:nth-child(2) .orb{background:radial-gradient(circle at 35% 30%,#fff8e2,var(--gold) 55%,#b98d2e);box-shadow:0 0 36px 6px rgba(233,196,106,.45)}
+  .choice:nth-child(3) .orb{background:radial-gradient(circle at 35% 30%,#efe6ff,#b9a4ee 55%,#7c63c4);box-shadow:0 0 36px 6px rgba(185,164,238,.45)}
+  .choice span{font-family:var(--serif);font-size:25px;font-style:italic}
+  @keyframes float{50%{transform:translateY(-12px)}}
 
-  /* Amintiri */
-  .gallery{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 24px 24px;margin:0 -24px}
-  .gallery figure{flex:0 0 min(78vw,360px);margin:0;scroll-snap-align:center}
-  .frame{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--night-2);display:grid;place-items:center;color:var(--muted);text-align:center;padding:16px}
-  .frame img,.frame video{width:100%;height:100%;object-fit:cover;display:block}
-  figcaption{font-family:var(--serif);font-style:italic;font-size:21px;margin-top:10px;color:var(--rose)}
+  /* Povestea (stil stories) */
+  #bars{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;gap:5px;z-index:3}
+  .bar{flex:1;height:3px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--rose)}
+  .bar.done i{width:100%}
+  .bar.run i{animation:fill linear forwards;animation-duration:var(--d)}
+  @keyframes fill{to{width:100%}}
+  #stage{width:100%;max-width:640px;height:100%;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;pointer-events:none}
+  .tap{position:absolute;top:0;bottom:0;width:38%;z-index:4;cursor:pointer}
+  #tapL{left:0}#tapR{right:0;width:62%}
+  .scene{width:100%;display:flex;flex-direction:column;align-items:center;gap:20px;animation:sceneIn 1s ease both}
+  @keyframes sceneIn{from{opacity:0}}
+  .words{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(34px,8vw,60px);line-height:1.2;padding:0 8px}
+  .words span{display:inline-block;opacity:0;animation:wordIn .9s ease forwards;margin-right:.28em}
+  @keyframes wordIn{from{opacity:0;transform:translateY(18px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+  .photo{width:min(86vw,440px);height:min(62vh,560px);border-radius:22px;overflow:hidden;box-shadow:0 0 70px rgba(242,182,198,.22);
+         background:#1d1a3d;display:grid;place-items:center;color:var(--muted);padding:16px}
+  .photo img,.photo video{width:100%;height:100%;object-fit:cover;display:block}
+  .photo img{animation:kb 7s ease-out forwards}
+  @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.16) translate(-2%,-1.5%)}}
+  .cap{font-family:var(--serif);font-style:italic;font-size:clamp(24px,5vw,32px);color:var(--rose);animation:wordIn 1s .8s ease both;opacity:0}
+  .photo video{pointer-events:auto}
+  .photo.shot{height:min(70vh,640px)}
+  .photo.shot img{object-fit:contain;animation:none}
 
-  /* Invitația */
-  .invite{text-align:center;display:flex;flex-direction:column;align-items:center}
-  .date{font-family:var(--serif);font-size:clamp(64px,16vw,128px);color:var(--gold);line-height:1;margin:8px 0 4px}
-  .invite p{text-align:center}
-  .answers{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
-  .btn{font:inherit;padding:13px 28px;border-radius:999px;cursor:pointer;border:1px solid var(--muted);background:none;color:var(--ink);transition:transform .15s}
+  /* Finalul */
+  .date{font-family:var(--serif);font-size:clamp(44px,11vw,96px);color:var(--gold);line-height:1;margin:6px 0 10px}
+  .answers{display:flex;flex-direction:column;gap:12px;width:min(88vw,340px);margin-top:14px}
+  .btn{font:inherit;padding:14px 26px;border-radius:999px;cursor:pointer;border:1px solid var(--muted);background:rgba(255,255,255,.04);color:var(--ink);text-decoration:none;display:block}
   .btn:active{transform:scale(.97)}
   .btn.yes{background:var(--rose);border-color:var(--rose);color:var(--night);font-weight:600}
-  .reply{min-height:60px;margin-top:28px;font-family:var(--serif);font-size:26px;font-style:italic;color:var(--rose)}
-  .reply a{color:var(--gold)}
-  footer{text-align:center;color:var(--muted);padding:40px 24px 64px;font-size:15px}
-
+  .place{display:none;gap:8px;width:min(88vw,340px);margin-top:12px}
+  .place.on{display:flex}
+  .place input{flex:1;min-width:0;padding:12px 16px;border-radius:999px;border:1px solid var(--muted);background:rgba(255,255,255,.06);color:var(--ink);font:inherit}
+  .reply{min-height:70px;margin-top:20px;font-family:var(--serif);font-style:italic;font-size:28px;color:var(--rose)}
+  .reply .btn{font-family:var(--sans);font-style:normal;font-size:16px;margin:14px auto 0;max-width:280px}
+  #mute{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;width:44px;height:44px;border-radius:50%;
+        border:1px solid var(--muted);background:rgba(20,18,43,.6);color:var(--ink);font-size:20px;cursor:pointer;display:none}
+  #mute.on{display:block}
   :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  @media (prefers-reduced-motion:reduce){.orb,.choice .orb,.photo img{animation:none}}
 </style>
 </head>
 <body>
+<canvas id="sky"></canvas>
 
-<section class="hero" id="start">
-  <h1>Pentru tine, <span id="nume">Evy</span></h1>
-  <p>Am făcut asta pentru că textul simplu nu mi s-a părut destul.</p>
-  <button class="go" id="go">Deschide scrisoarea</button>
+<section class="screen active" id="s-intro">
+  <h1><span id="nume">NUME</span></h1>
+  <p>Am pregătit ceva pentru tine.</p>
+  <button class="orb" id="start">Apasă</button>
 </section>
 
-<section id="scrisoare" aria-live="polite">
-  <div class="letter">
-    <!-- ✏️ Schimbă textele cu cuvintele tale. Cu cât sunt mai personale, cu atât mai bine. -->
-    <p>Îmi pare rău.</p>
-    <p>Îmi pare rău că nu am știut să te prețuiesc așa cum meritai. Nu ți-am arătat cât de mult contezi, și asta a fost greșeala mea, nu a ta.</p>
-    <p>Ești o persoană cu adevărat valoroasă pentru mine. Mi-am dat seama de asta abia când am început să mă gândesc cât de mult aduci în viața mea.</p>
-    <p>Nu îți cer să uiți totul într-o clipă. Îți cer doar o șansă să-ți arăt prin fapte că am înțeles.</p>
-    <button class="next" id="next">Continuă</button>
-  </div>
+<section class="screen" id="s-story">
+  <div id="bars"></div>
+  <div id="stage"></div>
+  <div class="tap" id="tapL" aria-label="Înapoi"></div>
+  <div class="tap" id="tapR" aria-label="Mai departe"></div>
 </section>
 
-<section id="amintiri">
-  <h2>Câteva amintiri</h2>
-  <p>Momente care mi-au rămas aproape.</p>
-  <div class="gallery" id="gallery"></div>
-</section>
-
-<section class="invite" id="invitatie">
-  <h2>Ai chef să vii cu mine?</h2>
-  <div class="date">14 decembrie</div>
-  <p>Te invit la sală. Mă bucur mult dacă vii.</p>
+<section class="screen" id="s-final">
+  <h2>Evy, vii cu mine?</h2>
+  <div class="date" id="data">14 decembrie</div>
+  <p>Nu ca să punem punct, ci ca să începem o nouă etapă, cu antrenamente împreună.</p>
   <div class="answers">
-    <button class="btn yes" id="yes">Vin</button>
+    <button class="btn yes" id="yes">Da, vin</button>
+    <button class="btn" id="other">Vin, dar propun altceva</button>
     <button class="btn" id="later">Am nevoie de timp</button>
+  </div>
+  <div class="place" id="place">
+    <input id="placeInput" placeholder="Ce propui?" maxlength="80">
+    <button class="btn yes" id="placeOk" style="padding:12px 20px">Trimite</button>
   </div>
   <div class="reply" id="reply" aria-live="polite"></div>
 </section>
 
-<footer>Făcut cu grijă, doar pentru tine.</footer>
+<audio id="music" loop preload="auto"></audio>
+<button id="mute" aria-label="Pornește sau oprește muzica">♪</button>
 
 <script>
-  // ✏️ ===== SETĂRI: schimbă aici =====
-  const NUME = "NUME";                         // numele ei
-  const LINK_RASPUNS = "";                     // ex: "https://wa.me/373XXXXXXXX?text=Vin%20pe%2014%20decembrie" sau "https://t.me/utilizator"
-  // Pune pozele/videoclipurile în folderul "media" și scrie-le aici:
-  const AMINTIRI = [
-    { tip: "img",   src: "media/1.jpg", text: "Prima amintire" },
-    { tip: "img",   src: "media/2.jpg", text: "Ziua aceea" },
-    { tip: "video", src: "media/3.mp4", text: "Din nou, împreună" }
-  ];
-  // ==================================
+/* ✏️ ================= SETĂRI: schimbă aici ================= */
+const NUME = "Evy";
+const DATA = "Luni, 14 decembrie";
+// Link pentru răspuns. {MSG} se înlocuiește cu mesajul ei. Lasă "" dacă nu vrei.
+// Ex WhatsApp: "https://wa.me/373XXXXXXXX?text={MSG}"   Ex Telegram: "https://t.me/utilizator"
+const LINK_RASPUNS = "";
+// Muzica de fundal (pune fișierul în folderul "media"). Lasă "" dacă nu vrei muzică.
+const MUZICA = "media/muzica.mp3";
 
-  document.getElementById("nume").textContent = NUME;
-  document.title = "Pentru " + NUME;
+// Povestea, în ordine. Tipuri de scene:
+//   {t:"text"}   {img:"media/poza.jpg", cap:"text sub poză"}   {video:"media/video.mp4"}
+//   opțional: shot:true (poza se vede întreagă, bună pentru screenshot), ms:6000 (cât stă pe ecran)
+const SCENE = [
+  { t: "Evy, mai întâi vreau să-ți cer scuze." },
+  { t: "Pentru că nu te-am prețuit la timp." },
+  { t: "Pentru că nu pot trăi fără tine." },
+  { t: "Îți cer iertare pentru ce am făcut. Sincer." },
+  { t: "Te iubesc și te voi iubi mereu." },
+  { t: "Și vreau să-ți arăt câteva momente." },
 
-  // Deschide scrisoarea
-  document.getElementById("go").onclick = () => {
-    document.getElementById("scrisoare").scrollIntoView({behavior:"smooth"});
-    showNext();
-  };
+  { img: "media/chat.png", cap: "Când ne scriam despre ziua petrecută împreună", shot: true, ms: 6500 },
+  { video: "media/lampion.mp4" },
+  { t: "De ziua ta am aruncat un lampion. Nu a fost doar o imagine frumoasă." },
+  { t: "Un lampion înseamnă să lași grijile să zboare și să trimiți o dorință spre cer." },
+  { t: "Dorința pe care am pus-o atunci, o port cu mine și acum." },
 
-  // Paragrafele apar pe rând
-  const paras = [...document.querySelectorAll(".letter p")];
-  const nextBtn = document.getElementById("next");
-  let i = 0;
-  function showNext(){
-    if(i < paras.length){ paras[i].classList.add("show"); i++; }
-    if(i >= paras.length){ nextBtn.hidden = true; }
+  { t: "Totul a început în Valea Morilor." },
+  { t: "Cu cola aceea pe care am scăpat-o, și cu apa cu care te stropeam." },
+  { t: "Aș vrea să reluăm totul. Să fie pace și liniște între noi, iubito." },
+
+  { t: "Ieșirea în subterană. Șampania pe care o vom bea la nunta noastră." },
+  { t: "Să demonstrăm unde poate ajunge o iubire de adolescență." },
+  { t: "Fiecare ieșire a noastră a fost unică, cu sensul ei." },
+  { t: "Și acum, am o invitație pentru tine." }
+];
+/* ========================================================= */
+
+const $ = id => document.getElementById(id);
+$("nume").textContent = NUME; $("data").textContent = DATA; document.title = "Pentru " + NUME;
+
+/* ---- Cer cu stele + inimioare la final ---- */
+const cv = $("sky"), cx = cv.getContext("2d");
+let W, H, stars = [], hearts = [];
+function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight;
+  stars = Array.from({length: Math.round(W*H/9000)}, () => ({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.3,p:Math.random()*6,s:Math.random()*.02+.005})); }
+addEventListener("resize", size); size();
+function heart(x,y,s){ cx.beginPath(); cx.moveTo(x,y+s*.3); cx.bezierCurveTo(x,y-s*.2,x-s,y-s*.2,x-s,y+s*.35);
+  cx.bezierCurveTo(x-s,y+s*.8,x,y+s*1.05,x,y+s*1.3); cx.bezierCurveTo(x,y+s*1.05,x+s,y+s*.8,x+s,y+s*.35);
+  cx.bezierCurveTo(x+s,y-s*.2,x,y-s*.2,x,y+s*.3); cx.fill(); }
+function burst(){ for(let i=0;i<90;i++) hearts.push({x:W/2,y:H*.6,vx:(Math.random()-.5)*9,vy:-Math.random()*11-3,s:Math.random()*9+5,a:1,c:Math.random()<.5?"242,182,198":"233,196,106"}); }
+(function loop(t){ cx.clearRect(0,0,W,H);
+  for(const s of stars){ s.p += s.s; cx.fillStyle = "rgba(255,255,255,"+(.35+.45*Math.sin(s.p*8))+")"; cx.beginPath(); cx.arc(s.x,s.y,s.r,0,7); cx.fill(); s.y -= .04; if(s.y<0) s.y=H; }
+  hearts = hearts.filter(h => h.a > 0);
+  for(const h of hearts){ h.x+=h.vx; h.y+=h.vy; h.vy+=.18; h.a-=.008; cx.fillStyle="rgba("+h.c+","+Math.max(h.a,0)+")"; heart(h.x,h.y,h.s); }
+  requestAnimationFrame(loop); })();
+
+/* ---- Ecrane ---- */
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+
+/* ---- Muzica: pornește la prima apăsare (browserele cer o atingere) ---- */
+const music = $("music"), muteBtn = $("mute"), VOL = 0.5;
+function fadeTo(v, ms = 1200){
+  const from = music.volume, t0 = performance.now();
+  (function step(t){ const k = Math.min((t - t0) / ms, 1); music.volume = Math.max(0, Math.min(1, from + (v - from) * k)); if(k < 1) requestAnimationFrame(step); })(t0);
+}
+function startMusic(){
+  if(!MUZICA) return;
+  music.src = MUZICA; music.volume = 0;
+  music.play().then(() => { fadeTo(VOL, 2500); muteBtn.classList.add("on"); }).catch(() => {});
+}
+muteBtn.onclick = () => { music.muted = !music.muted; muteBtn.textContent = music.muted ? "✕" : "♪"; };
+
+$("start").onclick = () => { startMusic(); play(SCENE); };
+
+/* ---- Povestea ---- */
+let scenes = [], idx = 0, timer;
+function play(sc){ scenes = sc; $("bars").innerHTML = sc.map(() => '<div class="bar"><i></i></div>').join(""); show("s-story"); setTimeout(() => go(0), 700); }
+function go(n){
+  clearTimeout(timer);
+  if(n >= scenes.length){ return finale(); }
+  idx = Math.max(0, n);
+  const st = $("stage"), s = scenes[idx]; st.innerHTML = "";
+  if(MUZICA && !music.paused) fadeTo(s.video ? 0.06 : VOL, 800);
+  document.querySelectorAll(".bar").forEach((b, i) => { b.className = "bar" + (i < idx ? " done" : ""); });
+  const bar = document.querySelectorAll(".bar")[idx], fill = bar.firstElementChild;
+  const wrap = document.createElement("div"); wrap.className = "scene"; st.appendChild(wrap);
+  const run = ms => { bar.style.setProperty("--d", ms + "ms"); bar.classList.add("run"); timer = setTimeout(() => go(idx + 1), ms); };
+
+  if(s.t){
+    const w = document.createElement("div"); w.className = "words";
+    s.t.split(" ").forEach((word, i) => { const sp = document.createElement("span"); sp.textContent = word; sp.style.animationDelay = (i * .17) + "s"; w.appendChild(sp); });
+    wrap.appendChild(w); run(s.ms || Math.max(3600, s.t.split(" ").length * 420 + 2200));
+  } else if(s.img){
+    const p = document.createElement("div"); p.className = "photo" + (s.shot ? " shot" : "");
+    const im = new Image(); im.alt = s.cap || ""; im.onerror = () => { p.textContent = "Adaugă fișierul " + s.img; }; im.src = s.img; p.appendChild(im);
+    wrap.appendChild(p);
+    if(s.cap){ const c = document.createElement("div"); c.className = "cap"; c.textContent = s.cap; wrap.appendChild(c); }
+    run(s.ms || 5200);
+  } else if(s.video){
+    const p = document.createElement("div"); p.className = "photo";
+    const v = document.createElement("video"); v.src = s.video; v.playsInline = true; v.autoplay = true;
+    v.onended = () => go(idx + 1);
+    v.onerror = () => { p.textContent = "Adaugă fișierul " + s.video; timer = setTimeout(() => go(idx + 1), 3000); };
+    v.ontimeupdate = () => { if(v.duration) fill.style.width = (v.currentTime / v.duration * 100) + "%"; };
+    v.play().catch(() => { v.controls = true; });
+    p.appendChild(v); wrap.appendChild(p);
   }
-  nextBtn.onclick = showNext;
+}
+$("tapR").onclick = () => go(idx + 1);
+$("tapL").onclick = () => go(idx - 1);
 
-  // Galeria
-  const g = document.getElementById("gallery");
-  AMINTIRI.forEach(m => {
-    const fig = document.createElement("figure");
-    const frame = document.createElement("div");
-    frame.className = "frame";
-    const el = document.createElement(m.tip === "video" ? "video" : "img");
-    el.src = m.src;
-    if(m.tip === "video"){ el.controls = true; el.playsInline = true; el.preload = "metadata"; }
-    else { el.alt = m.text; el.loading = "lazy"; }
-    const fallback = () => { frame.textContent = "Adaugă fișierul " + m.src; };
-    el.addEventListener("error", fallback);
-    frame.appendChild(el);
-    const cap = document.createElement("figcaption");
-    cap.textContent = m.text;
-    fig.append(frame, cap);
-    g.appendChild(fig);
-  });
+function finale(){ clearTimeout(timer); if(MUZICA && !music.paused) fadeTo(VOL, 1500); show("s-final"); }
 
-  // Răspunsurile
-  const reply = document.getElementById("reply");
-  document.getElementById("yes").onclick = () => {
-    reply.innerHTML = "Mulțumesc. Abia aștept.";
-    if(LINK_RASPUNS){
-      reply.innerHTML += '<br><a href="'+LINK_RASPUNS+'" target="_blank" rel="noopener">Spune-mi și mie direct</a>';
-    }
-  };
-  document.getElementById("later").onclick = () => {
-    reply.textContent = "Înțeleg. Nu te grăbesc.";
-  };
+/* ---- Alegerea finală ---- */
+const reply = $("reply");
+function msgLink(msg){
+  if(!LINK_RASPUNS) return "";
+  const url = LINK_RASPUNS.replace("{MSG}", encodeURIComponent(msg));
+  return '<a class="btn" href="' + url + '" target="_blank" rel="noopener">Spune-mi și mie direct</a>';
+}
+function done(text, msg){ $("place").classList.remove("on"); reply.innerHTML = text + (msg ? msgLink(msg) : ""); }
+$("yes").onclick = () => { burst(); done("Mulțumesc. Abia aștept.", "Da, vin. " + DATA + "."); };
+$("later").onclick = () => done("Înțeleg. Nu te grăbesc.", "");
+$("other").onclick = () => { reply.textContent = ""; $("place").classList.add("on"); $("placeInput").focus(); };
+$("placeOk").onclick = () => {
+  const v = $("placeInput").value.trim(); if(!v) return;
+  burst(); done("Perfect. Facem cum vrei tu.", "Vin. " + DATA + ", dar propun: " + v);
+};
 </script>
 </body>
 </html>
